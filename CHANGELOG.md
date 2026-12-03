@@ -6,6 +6,12 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `ct{char}` did nothing once a `<C-…>` or `<A-…>` mapping existed: the typed
+  `ct` looked like the start of `ctrl+…`, so the `t` was swallowed as a pending
+  mapping prefix. Mapping prefixes are now matched by whole key tokens.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added

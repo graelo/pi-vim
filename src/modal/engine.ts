@@ -54,7 +54,11 @@ import {
   type VimConfigPlan,
 } from "../config.ts";
 import { protectedShortcutForKey } from "../customization.ts";
-import { appendMappingToken, displayMappingSequence } from "../mapping-scopes.ts";
+import {
+  appendMappingToken,
+  displayMappingSequence,
+  isMappingSequencePrefix,
+} from "../mapping-scopes.ts";
 import { scrollHelpPopup } from "../read-only-popup.ts";
 import {
   clearCommandPending,
@@ -517,7 +521,7 @@ function remapUpdate(
     const inputs = exact.inputs.slice(0, macrosForOptions(options).maxReplaySteps);
     return withEffects(clearPending(state), [{ type: "playMacro", slot: "remap", inputs }]);
   }
-  if (remaps.some((remap) => remap.key.startsWith(sequence))) {
+  if (remaps.some((remap) => isMappingSequencePrefix(remap.key, sequence))) {
     return invalidate({ ...state, pending: sequence });
   }
   return undefined;
