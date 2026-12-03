@@ -87,6 +87,15 @@ export function appendMappingToken(
     : `${prefix}${key}`;
 }
 
+/**
+ * Whether `sequence` is a proper prefix of `candidate` in whole mapping tokens.
+ * A plain `startsWith` also matches inside a named token: `ct` would look like
+ * the start of `ctrl+k`, so the `t` of `ct{char}` would be swallowed.
+ */
+export function isMappingSequencePrefix(candidate: string, sequence: string): boolean {
+  return candidate !== sequence && mappingSequencePrefixes(candidate).includes(sequence);
+}
+
 export function mappingSequencePrefixes(sequence: string): string[] {
   const tokens = mappingSequenceTokens(sequence);
   if (sequence.includes(MAPPING_TOKEN_SEPARATOR)) {

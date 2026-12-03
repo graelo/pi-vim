@@ -18,6 +18,7 @@ import type {
 } from "./types.ts";
 
 import { feedbackForOptions, searchForOptions } from "../config.ts";
+import { isMappingSequencePrefix } from "../mapping-scopes.ts";
 import { appendMessageHistory } from "./inspect.ts";
 import { clearMarkTarget } from "./marks.ts";
 import { applyRegisterWrite, clearRegisterTarget } from "./registers.ts";
@@ -102,7 +103,7 @@ function acceptsKeyPrefix(
 ) {
   return bindings.some(
     (binding) =>
-      (binding.key === key || binding.key.startsWith(key)) &&
+      (binding.key === key || isMappingSequencePrefix(binding.key, key)) &&
       (!binding.modes || binding.modes.includes(mode as never)),
   );
 }
@@ -127,7 +128,7 @@ export function keymapHasBinding(
   if (acceptsKeyPrefix(keymap.remaps.accepted, key, mode)) return true;
   return keymap.scoped.some(
     (binding) =>
-      (binding.key === key || binding.key.startsWith(key)) &&
+      (binding.key === key || isMappingSequencePrefix(binding.key, key)) &&
       binding.modes.includes(mode as never) &&
       binding.allowProtected === true,
   );
