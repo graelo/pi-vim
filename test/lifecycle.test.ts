@@ -16,11 +16,7 @@ import { VimEditor } from "../src/vim-editor.ts";
 type EditorArgs = ConstructorParameters<typeof VimEditor>;
 
 type HookName =
-  | "session_start"
-  | "resources_discover"
-  | "agent_start"
-  | "agent_end"
-  | "session_shutdown";
+  "session_start" | "resources_discover" | "agent_start" | "agent_end" | "session_shutdown";
 type Hook = (event: unknown, ctx: FakeContext) => void;
 type Command = {
   description: string;

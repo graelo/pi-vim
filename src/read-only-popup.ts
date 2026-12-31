@@ -1,13 +1,7 @@
 export const HELP_POPUP_BODY_ROWS = 10;
 
 export type ReadOnlyPopupSource =
-  | "help"
-  | "keybindings"
-  | "keymap"
-  | "mapcheck"
-  | "vimdoctor"
-  | "messages"
-  | "inspect";
+  "help" | "keybindings" | "keymap" | "mapcheck" | "vimdoctor" | "messages" | "inspect";
 
 export type ReadOnlyPopup = {
   title: string;

@@ -26,13 +26,7 @@ export type VimDiagnostics = {
 };
 
 export type VimMotionOperatorAction =
-  | "delete"
-  | "change"
-  | "yank"
-  | "lowercase"
-  | "uppercase"
-  | "toggleCase"
-  | "surround";
+  "delete" | "change" | "yank" | "lowercase" | "uppercase" | "toggleCase" | "surround";
 export type VimOperatorAction = VimMotionOperatorAction | "indent" | "dedent";
 
 export type VimMotionAction =
@@ -111,11 +105,7 @@ export type VimCommandAction =
 export type VimTextObjectKind = "inner" | "around";
 
 export type PromptStructureTarget =
-  | "codeFence"
-  | "headingSection"
-  | "listItem"
-  | "tag"
-  | "errorBlock";
+  "codeFence" | "headingSection" | "listItem" | "tag" | "errorBlock";
 
 export type VimTextObjectTarget =
   | "word"

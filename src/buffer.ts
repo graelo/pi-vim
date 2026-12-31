@@ -662,8 +662,7 @@ export function substituteLineRangeLiteral(
 }
 
 export type SubstituteLineRangeRegexResult =
-  | ({ ok: true } & SubstituteLineRangeResult)
-  | { ok: false; message: string };
+  ({ ok: true } & SubstituteLineRangeResult) | { ok: false; message: string };
 
 function substituteLineRegex(
   line: string,
@@ -723,8 +722,7 @@ export function substituteLineRangeRegex(
 }
 
 export type ExLineEditResult =
-  | { ok: true; edit: EditResult; lines: number }
-  | { ok: false; message: string };
+  { ok: true; edit: EditResult; lines: number } | { ok: false; message: string };
 
 export type ExLineYankResult = { register: VimRegister; lines: number };
 

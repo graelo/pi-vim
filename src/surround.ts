@@ -13,8 +13,7 @@ export type SurroundPair = { open: string; close: string };
 
 /** Pair that `ds` and `cs` look for around the cursor. */
 export type SurroundDeleteTarget =
-  | { kind: "bracket"; open: string; close: string; trim: boolean }
-  | { kind: "char"; char: string };
+  { kind: "bracket"; open: string; close: string; trim: boolean } | { kind: "char"; char: string };
 
 const BRACKETS: Readonly<Record<string, { open: string; close: string; opening: boolean }>> = {
   "(": { open: "(", close: ")", opening: true },

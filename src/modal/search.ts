@@ -68,8 +68,7 @@ type ResolvedSearchQuery = {
 };
 
 type ResolvedSearchResult =
-  | { ok: true; value?: ResolvedSearchQuery }
-  | { ok: false; message: string };
+  { ok: true; value?: ResolvedSearchQuery } | { ok: false; message: string };
 
 function resolvedSearchQuery(query: string, matcherMode: SearchMatcherMode): ResolvedSearchResult {
   if (matcherMode === "regex") {

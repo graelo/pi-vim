@@ -11,14 +11,7 @@ import type {
 import { displayMappingSequence } from "./mapping-scopes.ts";
 
 export type VimActionKind =
-  | "command"
-  | "motion"
-  | "operator"
-  | "macro"
-  | "mark"
-  | "textObject"
-  | "search"
-  | "escape";
+  "command" | "motion" | "operator" | "macro" | "mark" | "textObject" | "search" | "escape";
 
 export type VimActionEntry = {
   id: string;

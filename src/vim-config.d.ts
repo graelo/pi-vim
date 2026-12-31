@@ -11,11 +11,7 @@ export type VimStatusPosition = "left" | "right";
 export type VimStatusItem = "mode" | "pendingOperator" | "selection" | "cursorPosition";
 export type VimNoopFeedback = "off" | "status";
 export type VimPromptStructureTarget =
-  | "codeFence"
-  | "headingSection"
-  | "listItem"
-  | "tag"
-  | "errorBlock";
+  "codeFence" | "headingSection" | "listItem" | "tag" | "errorBlock";
 
 export type VimOperatorAction =
   | "delete"
@@ -28,13 +24,7 @@ export type VimOperatorAction =
   | "indent"
   | "dedent";
 export type VimMotionOperatorAction =
-  | "delete"
-  | "change"
-  | "yank"
-  | "lowercase"
-  | "uppercase"
-  | "toggleCase"
-  | "surround";
+  "delete" | "change" | "yank" | "lowercase" | "uppercase" | "toggleCase" | "surround";
 export type VimMotionAction =
   | "left"
   | "down"
