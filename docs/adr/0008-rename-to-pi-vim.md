@@ -10,7 +10,9 @@ links:
 - target: 5
   kind: amends
 - target: 9
-  kind: amendedby
+  kind: amended-by
+- target: 12
+  kind: amended-by
 ---
 
 # 8. Rename to pi-vim
@@ -20,6 +22,15 @@ Date: 2026-10-08
 ## Status
 
 Accepted
+
+Amends
+[5. Hard fork as @graelo/pi-vimmode on a Node toolchain](0005-hard-fork-and-node-toolchain.md)
+
+Amended by
+[9. Store pi-vim config in extension config files](0009-store-pi-vim-config-in-extension-config-files.md)
+
+Amended by
+[12. Move pi-vim config to extension-config](0012-move-pi-vim-config-to-extension-config.md)
 
 ## Context
 

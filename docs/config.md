@@ -7,7 +7,7 @@
 > **Warning:** the JS config is unsandboxed trusted code that runs with
 > full Pi process privileges. Only put code and imports you trust in this file.
 
-Create exactly `~/.pi/agent/extensions/pi-vim/config.js` (under
+Create exactly `~/.pi/agent/extension-config/pi-vim/config.js` (under
 `PI_CODING_AGENT_DIR` instead of `~/.pi/agent` when that is set):
 
 ```js
@@ -1518,14 +1518,16 @@ expand `<leader>`.
 
 ### Trust boundary and precedence
 
-Executable config is global-only at `<agent-dir>/extensions/pi-vim/config.js`.
+Executable config is global-only at
+`<agent-dir>/extension-config/pi-vim/config.js`.
 Project-local executable config is never loaded. Resolution order:
 
 1. Built-in defaults
-2. Global `<agent-dir>/extensions/pi-vim/config.json`
+2. First readable global JSON/JSONC candidate under
+    `<agent-dir>/extension-config/`
 3. Global trusted JavaScript operations
-4. Project `<repo-root>/.pi/extensions/pi-vim/config.json`, in trusted projects
-    only
+4. First readable project JSON/JSONC candidate under
+    `<repo-root>/.pi/extension-config/`, in trusted projects only
 
 Getters initially expose frozen snapshots of defaults plus valid global JSON,
 never project JSON. Assignments stage source-ordered operations. Presets apply

@@ -6,6 +6,21 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** bumped `@graelo/pi-ext-config` to `^0.3.0`. Global and project
+  JSON configuration now lives under `extension-config/` instead of
+  `extensions/`, with nested and flat `.jsonc`/`.json` candidates. Pi-vim uses
+  only the first readable candidate in each tier; lower-priority files are not
+  merged. Both extensions accept JSONC comments and trailing commas.
+- **Breaking:** trusted global JavaScript moved to
+  `<agent-dir>/extension-config/pi-vim/config.js`. Old JSON and JS files under
+  `extensions/pi-vim/` are ignored without a fallback or warning. In the agent
+  directory, move `extensions/pi-vim/config.json` and
+  `extensions/pi-vim/config.js` to `extension-config/pi-vim/`; in a trusted
+  repository, move `.pi/extensions/pi-vim/config.json` to
+  `.pi/extension-config/pi-vim/config.json`.
+
 ## [1.1.0] - 2026-11-22
 
 ### Added

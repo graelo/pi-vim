@@ -29,11 +29,11 @@ assignees: ""
 ## Config (if relevant)
 
 ```json
-// piVim settings from ~/.pi/agent/settings.json or .pi/settings.json
+// JSON/JSONC from ~/.pi/agent/extension-config/pi-vim/ or .pi/extension-config/pi-vim/
 ```
 
 ```js
-// ~/.pi/agent/pi-vim.config.js, if you use trusted JavaScript config
+// ~/.pi/agent/extension-config/pi-vim/config.js, if you use trusted JavaScript config
 ```
 
 ## Additional context

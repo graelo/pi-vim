@@ -40,15 +40,15 @@ test("loads committed basic typed example without warnings", async () => {
   ]);
 });
 
-test("JS config path lives in the extension directory of the given agent dir", () => {
-  expect(defaultJsConfigPath("/agent")).toBe("/agent/extensions/pi-vim/config.js");
+test("JS config path lives in the extension-config directory of the given agent dir", () => {
+  expect(defaultJsConfigPath("/agent")).toBe("/agent/extension-config/pi-vim/config.js");
 });
 
 test("JS config path defaults to PI_CODING_AGENT_DIR", () => {
   const previous = process.env.PI_CODING_AGENT_DIR;
   process.env.PI_CODING_AGENT_DIR = "/custom-agent";
   try {
-    expect(defaultJsConfigPath()).toBe("/custom-agent/extensions/pi-vim/config.js");
+    expect(defaultJsConfigPath()).toBe("/custom-agent/extension-config/pi-vim/config.js");
   } finally {
     if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
     else process.env.PI_CODING_AGENT_DIR = previous;

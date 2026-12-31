@@ -19,8 +19,9 @@ Runtime behavior:
 - Re-runs installation on the next tick for startup/resource timing reliability.
 - Registers `/vim [on|off|toggle|status]` to temporarily enable/disable
     the modal editor without uninstalling the extension.
-- Loads settings from the global and (in trusted projects) project
-    `extensions/pi-vim/config.json` files whenever it installs.
+- Loads settings from the first readable global and (in trusted projects)
+    project JSON/JSONC candidates in the `extension-config/` tiers whenever it
+    installs.
 - Adds no line to the Pi footer. When settings load with new warnings, shows
     one notification with the warning count and a pointer to `:vimdoctor`.
 - Keeps `bar` hardware cursors visible while Pi agent work is active,
@@ -1212,7 +1213,7 @@ Most keys map to semantic actions through `keymap`; settings do not
 add arbitrary Vim grammar. Optional `leader` and trusted
 `vim.g.mapleader` settings expand leading `<leader>` mapping keys with one final
 global/JS/project value. Advanced users can add trusted global JS keybindings in
-`<agent-dir>/extensions/pi-vim/config.js` with
+`<agent-dir>/extension-config/pi-vim/config.js` with
 `vim.keymap.set(mode, key, vim.prompt.<builtin>(args?))` or simple replay
 mappings such as `vim.keymap.set("n", "zz", "llll")`.
 
