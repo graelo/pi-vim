@@ -2,12 +2,14 @@
 number: 9
 title: Store pi-vim config in extension config files
 date: 2026-10-09
-status: accepted
+status: superseded
 tags:
 - config
 links:
 - target: 8
   kind: amends
+- target: 12
+  kind: superseded-by
 ---
 
 # 9. Store pi-vim config in extension config files
@@ -16,7 +18,12 @@ Date: 2026-10-09
 
 ## Status
 
-Accepted
+Superseded
+
+Amends [8. Rename to pi-vim](0008-rename-to-pi-vim.md)
+
+Superseded by
+[12. Move pi-vim config to extension-config](0012-move-pi-vim-config-to-extension-config.md)
 
 ## Context
 

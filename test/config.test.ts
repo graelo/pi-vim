@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { VimEditorOptions } from "../src/types.ts";
@@ -1173,6 +1173,73 @@ test("global config file honors PI_CODING_AGENT_DIR", async () => {
   }
 });
 
+test("first readable candidate wins per tier without merging and parses every JSONC variant", async () => {
+  const dirs = configDirs();
+  const globalCandidates = [
+    join(dirs.agentDir, "extension-config", "pi-vim", "config.jsonc"),
+    dirs.globalPath,
+    join(dirs.agentDir, "extension-config", "pi-vim.jsonc"),
+    join(dirs.agentDir, "extension-config", "pi-vim.json"),
+  ];
+  const projectCandidates = [
+    join(dirs.cwd, ".pi", "extension-config", "pi-vim", "config.jsonc"),
+    dirs.projectPath,
+    join(dirs.cwd, ".pi", "extension-config", "pi-vim.jsonc"),
+    join(dirs.cwd, ".pi", "extension-config", "pi-vim.json"),
+  ];
+  const candidateSettings = [
+    '"startMode": "normal"',
+    '"macros": { "enabled": false }',
+    '"marks": { "enabled": false }',
+    '"feedback": { "noop": "status" }',
+  ];
+  const writeCandidates = (paths: string[], leaders: string) => {
+    for (const [index, path] of paths.entries()) {
+      writeFileSync(
+        path,
+        `{\n// candidate ${index}\n"leader": "${leaders.charAt(index)}",\n${candidateSettings[index] ?? ""},\n}`,
+      );
+    }
+  };
+  const expectCandidate = (
+    result: Awaited<ReturnType<typeof loadVimOptions>>,
+    index: number,
+    leader: string,
+  ) => {
+    expect(result.options.leader).toBe(leader);
+    expect(result.options.startMode).toBe(index === 0 ? "normal" : "insert");
+    expect(result.options.macros?.enabled).toBe(index !== 1);
+    expect(result.options.marks?.enabled).toBe(index !== 2);
+    expect(result.options.feedback?.noop).toBe(index === 3 ? "status" : "off");
+  };
+
+  try {
+    writeCandidates(globalCandidates, "abcd");
+    for (const [index, path] of globalCandidates.entries()) {
+      const result = await loadVimOptions({ agentDir: dirs.agentDir, cwd: dirs.cwd });
+      expectCandidate(result, index, "abcd".charAt(index));
+      expect(result.warnings).toEqual([]);
+      rmSync(path);
+    }
+
+    writeFileSync(dirs.globalPath, JSON.stringify({ cursor: { normal: "underline" } }));
+    writeCandidates(projectCandidates, "wxyz");
+    for (const [index, path] of projectCandidates.entries()) {
+      const result = await loadVimOptions({
+        agentDir: dirs.agentDir,
+        cwd: dirs.cwd,
+        isProjectTrusted: true,
+      });
+      expectCandidate(result, index, "wxyz".charAt(index));
+      expect(result.options.cursor.normal).toBe("underline");
+      expect(result.warnings).toEqual([]);
+      rmSync(path);
+    }
+  } finally {
+    dirs.cleanup();
+  }
+});
+
 test("trusted project config overrides global config field by field", async () => {
   const dirs = configDirs();
   try {
@@ -1216,12 +1283,38 @@ test("project config needs a git repository", async () => {
   const dirs = configDirs();
   try {
     const outside = join(dirs.root, "outside");
-    const outsideConfig = join(outside, ".pi", "extensions", "pi-vim");
+    const outsideConfig = join(outside, ".pi", "extension-config", "pi-vim");
     mkdirSync(outsideConfig, { recursive: true });
     writeFileSync(join(outsideConfig, "config.json"), JSON.stringify({ startMode: "normal" }));
     const result = await loadVimOptions({
       agentDir: dirs.agentDir,
       cwd: outside,
+      isProjectTrusted: true,
+    });
+    expect(result.options.startMode).toBe("insert");
+    expect(result.warnings).toEqual([]);
+  } finally {
+    dirs.cleanup();
+  }
+});
+
+test("old extension directory JSON and JS configs are ignored without warnings", async () => {
+  const dirs = configDirs();
+  try {
+    const oldGlobalDir = join(dirs.agentDir, "extensions", "pi-vim");
+    const oldProjectDir = join(dirs.cwd, ".pi", "extensions", "pi-vim");
+    mkdirSync(oldGlobalDir, { recursive: true });
+    mkdirSync(oldProjectDir, { recursive: true });
+    writeFileSync(join(oldGlobalDir, "config.json"), JSON.stringify({ startMode: "normal" }));
+    writeFileSync(join(oldProjectDir, "config.json"), JSON.stringify({ startMode: "normal" }));
+    writeFileSync(
+      join(oldGlobalDir, "config.js"),
+      'export default (vim) => { vim.startMode = "normal"; };',
+    );
+
+    const result = await loadVimOptions({
+      agentDir: dirs.agentDir,
+      cwd: dirs.cwd,
       isProjectTrusted: true,
     });
     expect(result.options.startMode).toBe("insert");
@@ -1249,6 +1342,21 @@ test("Pi settings.json files are not read", async () => {
   }
 });
 
+test("malformed global candidate falls through to the next global variant", async () => {
+  const dirs = configDirs();
+  const malformedPath = join(dirs.agentDir, "extension-config", "pi-vim", "config.jsonc");
+  try {
+    writeFileSync(malformedPath, "{ nope");
+    writeFileSync(dirs.globalPath, JSON.stringify({ startMode: "normal" }));
+
+    const result = await loadVimOptions({ agentDir: dirs.agentDir, cwd: dirs.cwd });
+    expect(result.options.startMode).toBe("normal");
+    expect(result.warnings.filter((warning) => warning.includes(malformedPath))).toHaveLength(1);
+  } finally {
+    dirs.cleanup();
+  }
+});
+
 test("malformed project config warns and falls back to global config", async () => {
   const dirs = configDirs();
   try {
@@ -1261,6 +1369,30 @@ test("malformed project config warns and falls back to global config", async () 
     });
     expect(result.options.startMode).toBe("normal");
     expect(result.warnings.filter((warning) => warning.includes(dirs.projectPath))).toHaveLength(1);
+  } finally {
+    dirs.cleanup();
+  }
+});
+
+test("malformed project candidate falls through to the next project variant", async () => {
+  const dirs = configDirs();
+  const malformedPath = join(dirs.cwd, ".pi", "extension-config", "pi-vim", "config.jsonc");
+  try {
+    writeFileSync(
+      dirs.globalPath,
+      JSON.stringify({ startMode: "normal", cursor: { normal: "underline" } }),
+    );
+    writeFileSync(dirs.projectPath, JSON.stringify({ startMode: "insert" }));
+    writeFileSync(malformedPath, "{ nope");
+
+    const result = await loadVimOptions({
+      agentDir: dirs.agentDir,
+      cwd: dirs.cwd,
+      isProjectTrusted: true,
+    });
+    expect(result.options.startMode).toBe("insert");
+    expect(result.options.cursor.normal).toBe("underline");
+    expect(result.warnings.filter((warning) => warning.includes(malformedPath))).toHaveLength(1);
   } finally {
     dirs.cleanup();
   }

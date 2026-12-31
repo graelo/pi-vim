@@ -177,7 +177,7 @@ const ENTRIES = [
     category: "settings",
     topics: ["settings", "config", "options"],
     summary:
-      "extensions/pi-vim/config.json in the agent dir and trusted repos sets finite editor options; trusted global JavaScript setup and API: https://github.com/graelo/pi-vim/blob/main/docs/config.md#basic-setup",
+      "extension-config/pi-vim JSON or JSONC files in the agent dir and trusted repos set finite editor options; trusted global JavaScript setup and API: https://github.com/graelo/pi-vim/blob/main/docs/config.md#basic-setup",
     examples: ["preset", "keymap", "/vim reload"],
     limits: ["field-by-field validation", "trusted JavaScript is global and unsandboxed"],
     docsAnchor: "runtime-help:settings",

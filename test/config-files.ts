@@ -17,8 +17,8 @@ export function configDirs(prefix = "pi-vim-config-"): ConfigDirs {
   const root = mkdtempSync(join(tmpdir(), prefix));
   const agentDir = join(root, "agent");
   const cwd = join(root, "repo");
-  const globalPath = join(agentDir, "extensions", "pi-vim", "config.json");
-  const projectPath = join(cwd, ".pi", "extensions", "pi-vim", "config.json");
+  const globalPath = join(agentDir, "extension-config", "pi-vim", "config.json");
+  const projectPath = join(cwd, ".pi", "extension-config", "pi-vim", "config.json");
   mkdirSync(join(cwd, ".git"), { recursive: true });
   mkdirSync(dirname(globalPath), { recursive: true });
   mkdirSync(dirname(projectPath), { recursive: true });
@@ -28,7 +28,7 @@ export function configDirs(prefix = "pi-vim-config-"): ConfigDirs {
     cwd,
     globalPath,
     projectPath,
-    jsConfigPath: join(agentDir, "extensions", "pi-vim", "config.js"),
+    jsConfigPath: join(agentDir, "extension-config", "pi-vim", "config.js"),
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };
 }

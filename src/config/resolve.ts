@@ -132,8 +132,8 @@ type VimConfigFiles = {
 };
 
 /**
- * Read the global and (when trusted) project `config.json` separately: pi-vim
- * layers them itself, so the library only locates and parses the files.
+ * Read global and (when trusted) project JSON separately: pi-vim layers them
+ * itself, with trusted JS between them. Each tier uses its first readable file.
  */
 function readVimConfigFiles(options: VimConfigLoadOptions): VimConfigFiles {
   const location = { cwd: options.cwd, agentDir: options.agentDir };
@@ -143,16 +143,24 @@ function readVimConfigFiles(options: VimConfigLoadOptions): VimConfigFiles {
     {
       ...location,
       includeProject: false,
+      strategy: "first-match",
     },
   );
   const globalConfig = global.sources.length > 0 ? global.config : undefined;
   if (!options.isProjectTrusted)
     return { globalConfig, projectConfig: undefined, diagnostics: global.diagnostics };
 
-  const project = loadConfig<Record<string, unknown>>(VIM_EXTENSION_ID, {}, location);
-  const projectPath = project.candidates.length === 2 ? project.candidates[0] : undefined;
-  const projectConfig =
-    projectPath !== undefined && project.sources[0] === projectPath ? project.config : undefined;
+  const project = loadConfig<Record<string, unknown>>(
+    VIM_EXTENSION_ID,
+    {},
+    {
+      ...location,
+      strategy: "first-match",
+    },
+  );
+  const globalPaths = new Set(global.candidates);
+  const projectSource = project.sources.find((path) => !globalPaths.has(path));
+  const projectConfig = projectSource === undefined ? undefined : project.config;
   return {
     globalConfig,
     projectConfig,

@@ -8,6 +8,15 @@ parity.
 
 ## Breaking changes
 
+### Unreleased
+
+- Configuration moves from `extensions/pi-vim/` to `extension-config/pi-vim/`;
+    old files are not read. Only the first readable JSON/JSONC candidate in each
+    tier is used, and lower-priority files are not merged. See
+    [`CHANGELOG.md`](CHANGELOG.md#unreleased) for manual migration paths and
+    [`docs/settings.md`](docs/settings.md#settings-files-and-precedence) for
+    current paths and candidate order.
+
 ### v1.0.0
 
 - The fork is renamed from pi-vimmode to pi-vim. `/vimmode` is now `/vim`,
@@ -152,9 +161,10 @@ reference in the canonical docs above.
 
 ## Common configuration
 
-Options go in `~/.pi/agent/extensions/pi-vim/config.json` (or under
+Options go in `~/.pi/agent/extension-config/pi-vim/config.json` (or under
 `PI_CODING_AGENT_DIR` when set). A trusted repository can override them in
-`.pi/extensions/pi-vim/config.json` at its root. See
+`.pi/extension-config/pi-vim/config.json` at its root. JSONC comments and
+trailing commas are supported in both `.json` and `.jsonc` files. See
 [`docs/settings.md`](https://github.com/graelo/pi-vim/blob/main/docs/settings.md#settings-files-and-precedence)
 for precedence.
 
@@ -209,7 +219,8 @@ Common ANSI color codes: `\u001b[31m` (red), `\u001b[32m` (green), `\u001b[33m`
 (yellow), `\u001b[34m` (blue), `\u001b[35m` (magenta), `\u001b[36m` (cyan),
 `\u001b[37m` (white). Default is red (`\u001b[31m`).
 
-Trusted global JS keybindings live at `~/.pi/agent/extensions/pi-vim/config.js`
+Trusted global JS keybindings live at
+`~/.pi/agent/extension-config/pi-vim/config.js`
 and run as unsandboxed local code with full Pi process privileges. See
 [trusted JavaScript config guide](https://github.com/graelo/pi-vim/blob/main/docs/config.md#basic-setup):
 
@@ -241,8 +252,9 @@ If the extension blocks editing or configuration goes wrong:
 - Use `pi list` to inspect installed extensions.
 - Use `pi remove` or `pi uninstall` with the installed extension identifier to
     remove it.
-- Remove or edit `extensions/pi-vim/config.json` in the agent directory or
-    the repository `.pi/` directory to drop pi-vim overrides.
+- Remove or edit pi-vim JSON/JSONC files in `~/.pi/agent/extension-config/`
+    (global) or `.pi/extension-config/` at the repository root (project) to drop
+    overrides.
 - Restart Pi after changing extension or config state.
 
 ## Architecture

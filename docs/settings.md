@@ -1,8 +1,8 @@
 # pi-vim settings reference
 
-pi-vim reads its options from `config.json` files in its own extension
-directories, plus an optional trusted global JS config. This document lists
-every supported setting, default, accepted value, and effect.
+pi-vim reads its options from JSON/JSONC files in shared `extension-config`
+tiers, plus an optional trusted global JS config. This document lists every
+supported setting, default, accepted value, and effect.
 
 Source of truth:
 
@@ -15,9 +15,10 @@ Source of truth:
 
 pi-vim loads settings from:
 
-1. Global config: `<agent-dir>/extensions/pi-vim/config.json`
-2. Trusted global JS config: `<agent-dir>/extensions/pi-vim/config.js`
-3. Project config: `<repo-root>/.pi/extensions/pi-vim/config.json`
+1. Global JSON/JSONC config under `<agent-dir>/extension-config/`
+2. Trusted global JS config: `<agent-dir>/extension-config/pi-vim/config.js`
+3. Project JSON/JSONC config under `<repo-root>/.pi/extension-config/` in a
+    trusted git repository
 
 `<agent-dir>` is Pi's agent directory: `~/.pi/agent` unless
 `PI_CODING_AGENT_DIR` points elsewhere. `<repo-root>` is the git repository that
@@ -25,9 +26,25 @@ contains the session's working directory. Outside a git repository there is no
 project config. pi-vim reads the project config only when Pi trusts the
 project. pi-vim never reads or writes Pi's own `settings.json` files.
 
-Each `config.json` holds the options object directly, with no wrapper key. An
-existing file that is not valid JSON, or not a JSON object, is skipped with a
-warning naming the file.
+Each JSON tier checks these candidates in priority order, where `<tier>` is the
+global or project directory above:
+
+1. `<tier>/pi-vim/config.jsonc`
+2. `<tier>/pi-vim/config.json`
+3. `<tier>/pi-vim.jsonc`
+4. `<tier>/pi-vim.json`
+
+Only the highest-priority readable file in each tier is used; files within a
+tier do not merge. An existing file that is unreadable, invalid JSON/JSONC, or
+not a JSON object is skipped with a warning naming the file, and lookup falls
+through to the next candidate. Both filename extensions accept `//` and `/* */`
+comments and trailing commas. Each file holds the options object directly, with
+no wrapper key.
+
+Files under the old `extensions/pi-vim/` locations are ignored without a
+fallback or warning. Move global JSON and JS files to
+`<agent-dir>/extension-config/pi-vim/`, and project JSON files to
+`<repo-root>/.pi/extension-config/pi-vim/`.
 
 Global JS config applies after global config and before project config.
 Project config applies last. Objects merge field by field. Arrays replace that
@@ -40,8 +57,9 @@ resolve.
 
 Example:
 
-```json
+```jsonc
 {
+  // Project and global files use the same option shape.
   "startMode": "normal",
   "cursor": {
     "insert": "bar",
@@ -58,7 +76,8 @@ complete settings reference.
 
 Common warning causes:
 
-- Invalid JSON in a config file, or a config file that is not a JSON object.
+- Invalid JSON/JSONC in a config file, or a config file that is not a JSON
+    object.
 - Unsupported startup mode or cursor style.
 - Invalid leader value or `<leader>` mapping without an effective leader.
 - Unknown keymap action name.
@@ -76,9 +95,9 @@ Common warning causes:
 Canonical setup, generated API reference, checked workflows, reload behavior,
 and safety contract live in [`docs/config.md`](config.md#basic-setup).
 
-`<agent-dir>/extensions/pi-vim/config.js` is trusted local code executed with
-full Pi process privileges. It is not sandboxed. Project-local executable JS
-config is intentionally unsupported.
+`<agent-dir>/extension-config/pi-vim/config.js` is trusted local code executed
+with full Pi process privileges. It is not sandboxed. Project-local executable
+JS config is intentionally unsupported.
 
 Use `vim.keymap.set(mode, keys, target, options?)`. `target` is an opaque
 `vim.action.*` descriptor, a compatible `vim.prompt.*` built-in, a literal key
@@ -1406,14 +1425,14 @@ The notification only reports the warning count. Run `:vimdoctor` for the first
 actionable warning. To isolate the failing setting, check project config
 first, then global config:
 
-1. Review `.pi/extensions/pi-vim/config.json` at the repository root.
-2. Review `<agent-dir>/extensions/pi-vim/config.json` for global values.
+1. Review `.pi/extension-config/pi-vim/` at the repository root.
+2. Review `<agent-dir>/extension-config/pi-vim/` for global values.
 3. Temporarily remove or narrow one setting block at a time and start a new
     Pi session.
 
 Common fixes:
 
-- Ensure JSON is valid.
+- Ensure JSON/JSONC is valid and check higher-priority candidates first.
 - Ensure the file holds a JSON object.
 - Use `"normal"` or `"insert"` for `startMode`.
 - Use `"none"`, `"unnamed"`, or `"unnamedplus"` for `clipboard`.
