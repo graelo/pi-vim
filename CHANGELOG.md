@@ -6,6 +6,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** bumped `@graelo/pi-ext-config` to `^0.3.0`. Global and project
@@ -20,6 +22,8 @@ project uses [Semantic Versioning](https://semver.org/).
   `extensions/pi-vim/config.js` to `extension-config/pi-vim/`; in a trusted
   repository, move `.pi/extensions/pi-vim/config.json` to
   `.pi/extension-config/pi-vim/config.json`.
+- Refreshed the development toolchain and locked dependencies, including Pi
+  1.12, Vitest 4.1.12, Biome 2.6.12, and rumdl 0.2.79.
 
 ## [1.1.0] - 2026-11-22
 
