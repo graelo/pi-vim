@@ -1870,9 +1870,9 @@ by default.
 ### Requirement: Trusted global JS keymap builder adds descriptor bindings
 
 The Vim editor SHALL load a trusted global JS config file from
-`<agent-dir>/extensions/pi-vim/config.js`, where `<agent-dir>` is Pi's agent
-directory (honoring `PI_CODING_AGENT_DIR`), after the global JSON config and
-before the project JSON config. There is no project-level JS config.
+`<agent-dir>/extension-config/pi-vim/config.js`, where `<agent-dir>` is Pi's
+agent directory (honoring `PI_CODING_AGENT_DIR`), after the global JSON config
+and before the project JSON config. There is no project-level JS config.
 
 #### Scenario: JS builder uses action descriptors instead of internal action strings
 
@@ -1883,12 +1883,13 @@ before the project JSON config. There is no project-level JS config.
 - **AND** raw string RHS values such as `"operator.uppercase"` are treated
     only as key replay text, not internal action IDs
 
-#### Scenario: JS config read from the extension directory
+#### Scenario: JS config read from the extension-config directory
 
-- **WHEN** `<agent-dir>/extensions/pi-vim/config.js` exists
+- **WHEN** `<agent-dir>/extension-config/pi-vim/config.js` exists
 - **THEN** the editor loads it as the trusted JS config
-- **AND** a file at `~/.pi/agent/pi-vim.config.js` or at
-    `<repo-root>/.pi/extensions/pi-vim/config.js` is not loaded
+- **AND** files at `~/.pi/agent/pi-vim.config.js`,
+    `<agent-dir>/extensions/pi-vim/config.js`, or project-local config paths
+    are not loaded
 
 #### Scenario: Project JSON remains authoritative
 
